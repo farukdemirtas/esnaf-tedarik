@@ -47,11 +47,14 @@ export default async function ShopProductsPage({ searchParams }: { searchParams:
 
   return (
     <>
-      <PageHeader title="Ürünler" description="Bölgenize hizmet veren tedarikçilerin ürünleri. Fiyatlar koli/paket başınadır." />
+      <PageHeader
+        title="Tüm toptan katalog"
+        description={list.ctx.address ? `${list.total} toptan ürün listeleniyor. Fiyatlar koli ve paket başınadır.` : "Bölgenize hizmet veren tedarikçilerin ürünleri."}
+      />
       <AdBanner chamberId={chamberIdOf(auth)} slotCode="products-top" />
       <DeliveryNotice ctx={list.ctx} />
 
-      <FilterBar>
+      <FilterBar accent>
         <FilterInput name="q" label="Ara" defaultValue={sp.q} placeholder="Ürün adı, marka veya barkod" />
         <FilterSelect name="kategori" label="Kategori" defaultValue={sp.kategori} options={categoryOptions(facets.categories)} />
         <FilterSelect name="marka" label="Marka" defaultValue={sp.marka} options={facets.brands.map((b) => ({ value: b.id, label: b.name }))} />
@@ -83,8 +86,8 @@ export default async function ShopProductsPage({ searchParams }: { searchParams:
 
       {filtered && (
         <p className="mb-3 text-sm">
-          <Link href="/magaza/urunler" className="text-brand-600 hover:underline">
-            Filtreleri temizle
+          <Link href="/magaza/urunler" className="font-bold text-[#0b1f33] hover:text-orange-700 hover:underline">
+            Aramayı temizle
           </Link>
         </p>
       )}
@@ -93,7 +96,7 @@ export default async function ShopProductsPage({ searchParams }: { searchParams:
 
       {list.items.length === 0 ? (
         list.ctx.address ? (
-          <EmptyState title={filtered ? "Aramanıza uygun ürün bulunamadı." : "Bölgenizde şu an satışta ürün yok."}>
+          <EmptyState title={filtered ? "Aradığınız kriterde toptan ürün bulunamadı." : "Bölgenizde şu an satışta ürün yok."}>
             {filtered && "Farklı bir kelime deneyin veya filtreleri azaltın."}
           </EmptyState>
         ) : null

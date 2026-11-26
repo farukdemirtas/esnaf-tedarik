@@ -3,10 +3,10 @@ export function Logo({ size = "md", inverted = false }: { size?: "md" | "lg"; in
   return (
     <div className="flex items-center gap-3">
       <div
-        className={`${box} relative grid shrink-0 place-items-center overflow-hidden rounded-xl font-extrabold tracking-tight text-brand-950 shadow-[0_8px_18px_-10px_rgba(184,117,20,0.8)]`}
+        className={`${box} relative grid shrink-0 place-items-center overflow-hidden rounded-xl font-extrabold tracking-tight text-white shadow-[0_8px_18px_-10px_rgba(234,88,12,0.8)]`}
         aria-hidden
         style={{
-          background: "linear-gradient(145deg, #f3c978 0%, #d4941f 55%, #b87514 100%)",
+          background: "linear-gradient(145deg, #fb923c 0%, #f97316 55%, #ea580c 100%)",
         }}
       >
         <span className="relative z-10">ET</span>

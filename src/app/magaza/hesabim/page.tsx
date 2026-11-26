@@ -35,11 +35,11 @@ export default async function MyAccountPage() {
 
   return (
     <>
-      <PageHeader title="Hesabım" description="İşletme bilgileriniz, teslimat adresleriniz ve aidat durumunuz." />
+      <PageHeader shop title="Hesabım" />
 
       <div className="space-y-6">
         <div className="grid gap-6 lg:grid-cols-2">
-          <Section title="İşletme bilgileri">
+          <Section shop title="İşletme">
             <DL
               items={[
                 ["İşletme adı", m.businessName],
@@ -49,22 +49,20 @@ export default async function MyAccountPage() {
                 ["Vergi dairesi", m.taxOffice || "—"],
               ]}
             />
-            <p className="mt-4 text-sm text-slate-500">Bu bilgileri değiştirmek için Oda ile iletişime geçin.</p>
+            <p className="mt-3 text-xs text-slate-500">Değişiklik için odayı arayın.</p>
           </Section>
 
-          <Section title="İletişim bilgileri">
+          <Section shop title="İletişim">
             <ActionForm action={updateMyContactAction} className="space-y-4">
               <Field name="phone" label="Telefon" required type="tel" inputMode="tel" autoComplete="tel" placeholder="05xx xxx xx xx" defaultValue={m.phone} />
-              <Field name="email" label="E-posta" type="email" autoComplete="email" defaultValue={m.email ?? ""} hint="İsteğe bağlı. Bildirimler için kullanılabilir." />
-              <SubmitButton>Kaydet</SubmitButton>
+              <Field name="email" label="E-posta" type="email" autoComplete="email" defaultValue={m.email ?? ""} />
+              <SubmitButton variant="orange">Kaydet</SubmitButton>
             </ActionForm>
           </Section>
         </div>
 
-        <Section title="Teslimat adresleri">
-          <div className="mb-4">
-            <Alert tone="info">Ürünler ve tedarikçiler varsayılan teslimat adresinizin ilçesine göre listelenir.</Alert>
-          </div>
+        <Section shop title="Adresler">
+          <p className="mb-3 text-sm text-slate-500">Ürünler varsayılan ilçeye göre listelenir.</p>
           {m.addresses.length === 0 ? (
             <p className="text-sm text-slate-500">Henüz teslimat adresi eklenmemiş. Sipariş verebilmek için en az bir adres gerekir.</p>
           ) : (
@@ -101,7 +99,7 @@ export default async function MyAccountPage() {
                       </div>
                     </div>
                     <details className="mt-2">
-                      <summary className="cursor-pointer text-sm font-medium text-brand-700 hover:underline">Düzenle</summary>
+                      <summary className="cursor-pointer text-sm font-bold text-orange-600">Düzenle</summary>
                       <ActionForm action={updateMyAddressAction} className="mt-3 grid gap-4 rounded-lg border border-slate-200 bg-slate-50 p-4 sm:grid-cols-2">
                         <input type="hidden" name="id" value={a.id} />
                         <div>
@@ -151,14 +149,14 @@ export default async function MyAccountPage() {
 
           {m.addresses.length < 10 ? (
             <details className="mt-4 border-t border-slate-100 pt-4" open={m.addresses.length === 0}>
-              <summary className="cursor-pointer text-sm font-semibold text-brand-600">+ Yeni adres ekle</summary>
+              <summary className="cursor-pointer text-sm font-extrabold text-[#0b1f33]">+ Adres ekle</summary>
               <ActionForm action={addMyAddressAction} resetOnSuccess className="mt-3 grid gap-4 sm:grid-cols-2">
                 <Field name="title" label="Adres başlığı" required placeholder="Dükkan" maxLength={60} />
                 <SelectField name="districtId" label="İlçe" required placeholder="Seçin" options={districtOptions} />
                 <Field name="neighborhood" label="Mahalle" maxLength={80} />
                 <Field name="line" label="Açık adres" required maxLength={300} placeholder="Cadde, sokak, bina no" />
                 <div className="sm:col-span-2">
-                  <CheckboxField name="isDefault" label="Varsayılan teslimat adresi olsun" hint="İlk eklediğiniz adres otomatik olarak varsayılan olur." />
+                  <CheckboxField name="isDefault" label="Varsayılan adres olsun" />
                 </div>
                 <div>
                   <SubmitButton>Adresi ekle</SubmitButton>
@@ -170,19 +168,12 @@ export default async function MyAccountPage() {
           )}
         </Section>
 
-        <Section title="Aidat durumu">
+        <Section shop title="Aidat">
           <div className="mb-4 space-y-3">
             {dues.orderingBlocked ? (
-              <Alert tone="warning">
-                Vadesi geçmiş {dues.overdueCount} aidat kaydınız bulunduğu için sipariş verme geçici olarak kapalıdır. Lütfen Oda ile iletişime geçin.
-              </Alert>
+              <Alert tone="warning">Sipariş kapalı. Vadesi geçmiş {dues.overdueCount} aidat var.</Alert>
             ) : (
-              dues.overdueCount > 0 && (
-                <Alert tone="info">
-                  Vadesi geçmiş {dues.overdueCount} aidat kaydınız var. Vadesi geçmiş aidat sayısı {dues.threshold} olduğunda sipariş verme geçici olarak
-                  kapanır.
-                </Alert>
-              )
+              dues.overdueCount > 0 && <Alert tone="info">Vadesi geçmiş {dues.overdueCount} aidat var.</Alert>
             )}
           </div>
           {m.dues.length === 0 ? (
@@ -208,10 +199,9 @@ export default async function MyAccountPage() {
               })}
             </Table>
           )}
-          <p className="mt-3 text-xs text-slate-500">Son 24 dönem gösterilir. Aidat ödemeleri Oda tarafından kaydedilir.</p>
         </Section>
 
-        <Section title="Kullanıcı bilgileri" actions={<Link href="/sifre-degistir" className="btn-secondary px-3 py-1.5 text-sm">Şifre değiştir</Link>}>
+        <Section shop title="Giriş" actions={<Link href="/sifre-degistir" className="rounded-lg bg-white px-3 py-1.5 text-sm font-bold text-[#0b1f33]">Şifre</Link>}>
           {m.users.length === 0 ? (
             <p className="text-sm text-slate-500">Kullanıcı bulunamadı.</p>
           ) : (

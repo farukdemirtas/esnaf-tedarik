@@ -26,12 +26,27 @@ export function stockState(q: Dec | null | undefined): StockState {
   return n.lte(LOW_STOCK) ? "low" : "in";
 }
 
-const offerInclude = {
-  supplier: { select: { id: true, tradeName: true, slug: true, minOrderAmount: true, logoPath: true } },
-  stock: true,
-} satisfies Prisma.SupplierProductInclude;
+function offerInclude(ctx: ShopContext) {
+  return {
+    supplier: {
+      select: {
+        id: true,
+        tradeName: true,
+        slug: true,
+        minOrderAmount: true,
+        logoPath: true,
+        deliveryAreas: {
+          where: { districtId: ctx.districtId ?? "__yok__" },
+          select: { deliveryDays: true },
+          take: 1,
+        },
+      },
+    },
+    stock: true,
+  } satisfies Prisma.SupplierProductInclude;
+}
 
-type OfferRow = Prisma.SupplierProductGetPayload<{ include: typeof offerInclude }>;
+type OfferRow = Prisma.SupplierProductGetPayload<{ include: ReturnType<typeof offerInclude> }>;
 
 /** Teklifin asgari miktardaki en iyi fiyatı ve birim fiyatı */
 function offerSummary(o: OfferRow, tiers: DiscountTier[]) {
@@ -62,6 +77,7 @@ function offerSummary(o: OfferRow, tiers: DiscountTier[]) {
     tiers: tierTable(input),
     stockQty: o.stock?.quantity ?? new D(0),
     stock: stockState(o.stock?.quantity),
+    deliveryDays: o.supplier.deliveryAreas[0]?.deliveryDays ?? [],
   };
 }
 export type OfferSummary = ReturnType<typeof offerSummary>;
@@ -71,7 +87,7 @@ const productInclude = (ctx: ShopContext) =>
     brand: { select: { id: true, name: true } },
     category: { select: { id: true, name: true, parentId: true } },
     images: { orderBy: { sortOrder: "asc" as const }, take: 1 },
-    offers: { where: visibleOfferWhere(ctx), include: offerInclude },
+    offers: { where: visibleOfferWhere(ctx), include: offerInclude(ctx) },
   }) satisfies Prisma.ProductInclude;
 
 type ProductRow = Prisma.ProductGetPayload<{ include: ReturnType<typeof productInclude> }>;
@@ -200,7 +216,7 @@ export async function getShopProduct(auth: AuthContext, productId: string) {
       brand: true,
       category: { include: { parent: true } },
       images: { orderBy: { sortOrder: "asc" } },
-      offers: { where: visibleOfferWhere(ctx), include: offerInclude },
+      offers: { where: visibleOfferWhere(ctx), include: offerInclude(ctx) },
     },
   });
   if (!p) throw new NotFoundError("Ürün bulunamadı.");
@@ -270,7 +286,7 @@ export async function shopHome(auth: AuthContext) {
     db.campaign.findMany({
       where: { ...activeCampaignWhere(ctx.chamberId, now), discounts: { some: { supplierProduct: visible } } },
       orderBy: [{ featured: "desc" }, { endsAt: "asc" }],
-      take: 6,
+      take: 4,
       include: { supplier: { select: { tradeName: true, slug: true } }, _count: { select: { discounts: true } } },
     }),
     db.product.findMany({

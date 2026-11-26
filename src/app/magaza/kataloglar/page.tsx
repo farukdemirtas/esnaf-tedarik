@@ -15,7 +15,7 @@ export default async function ShopCatalogsPage() {
 
   return (
     <>
-      <PageHeader title="Dijital kataloglar" description="Bölgenize hizmet veren tedarikçilerin yayındaki katalogları ve broşürleri." />
+      <PageHeader shop title="Kataloglar" />
       <DeliveryNotice ctx={ctx} />
 
       {items.length === 0 ? (
@@ -24,7 +24,7 @@ export default async function ShopCatalogsPage() {
         <ul className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
           {items.map((c) => (
             <li key={c.id} className="flex">
-              <article className="card flex w-full flex-col overflow-hidden">
+              <article className="flex w-full flex-col overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm transition hover:-translate-y-0.5 hover:border-orange-300 hover:shadow-md">
                 <Link href={`/magaza/kataloglar/${c.id}`} className="block focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500" tabIndex={-1} aria-hidden="true">
                   {c.coverPath ? (
                     // eslint-disable-next-line @next/next/no-img-element
@@ -40,30 +40,17 @@ export default async function ShopCatalogsPage() {
                     {c.category && <Badge tone="slate">{c.category.name}</Badge>}
                     {c.filePath && <Badge tone="blue">PDF</Badge>}
                   </div>
-                  <h2 className="mt-2 font-semibold text-slate-900">
-                    <Link href={`/magaza/kataloglar/${c.id}`} className="hover:underline">
+                  <h2 className="mt-2 font-extrabold text-[#0b1f33]">
+                    <Link href={`/magaza/kataloglar/${c.id}`} className="hover:text-orange-700">
                       {c.title}
                     </Link>
                   </h2>
-                  <Link href={`/magaza/tedarikciler/${c.supplier.slug}`} className="mt-0.5 text-sm text-brand-600 hover:underline">
-                    {c.supplier.tradeName}
-                  </Link>
-                  <dl className="mt-3 space-y-0.5 text-xs text-slate-600">
-                    <div>
-                      <dt className="inline">Geçerlilik: </dt>
-                      <dd className="inline">
-                        {fmtDate(c.startsAt)} – {c.endsAt ? fmtDate(c.endsAt) : "süresiz"}
-                      </dd>
-                    </div>
-                    <div>
-                      <dt className="inline">Ürün sayısı: </dt>
-                      <dd className="inline tabular-nums">{c._count.items}</dd>
-                    </div>
-                  </dl>
+                  <p className="mt-1 text-sm text-slate-600">{c.supplier.tradeName}</p>
+                  <p className="mt-2 text-xs text-slate-500">
+                    {c._count.items} ürün · {c.endsAt ? fmtDate(c.endsAt) : "Süresiz"}
+                  </p>
                   <div className="mt-auto pt-4">
-                    <Link href={`/magaza/kataloglar/${c.id}`} className="text-sm font-semibold text-brand-600 hover:underline">
-                      Kataloğu incele →
-                    </Link>
+                    <span className="inline-flex rounded-xl bg-orange-500 px-3 py-2 text-sm font-extrabold text-white">Aç</span>
                   </div>
                 </div>
               </article>

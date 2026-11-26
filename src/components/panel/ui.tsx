@@ -30,23 +30,28 @@ export function PageHeader({
   description,
   actions,
   back,
+  shop = false,
 }: {
   title: string;
   description?: string;
   actions?: React.ReactNode;
   back?: { href: string; label: string };
+  /** Mağaza ekranları: lacivert başlık, kısa açıklama. */
+  shop?: boolean;
 }) {
   return (
-    <div className="mb-6">
+    <div className={shop ? "mb-4" : "mb-6"}>
       {back && (
-        <Link href={back.href} className="mb-2 inline-block text-sm text-brand-600 hover:underline">
+        <Link href={back.href} className={`mb-2 inline-block text-sm font-bold hover:underline ${shop ? "text-orange-600" : "text-brand-600"}`}>
           ← {back.label}
         </Link>
       )}
-      <div className="flex flex-wrap items-start justify-between gap-3">
+      <div className="flex flex-wrap items-end justify-between gap-3">
         <div className="min-w-0">
-          <h1 className="font-display text-2xl font-semibold tracking-tight text-brand-950 sm:text-[1.75rem]">{title}</h1>
-          {description && <p className="mt-1.5 max-w-2xl text-slate-600">{description}</p>}
+          <h1 className={shop ? "text-xl font-extrabold tracking-tight text-[#0b1f33]" : "font-display text-2xl font-semibold tracking-tight text-brand-950 sm:text-[1.75rem]"}>
+            {title}
+          </h1>
+          {description && <p className={shop ? "mt-1 text-sm text-slate-500" : "mt-1.5 max-w-2xl text-slate-600"}>{description}</p>}
         </div>
         {actions && <div className="flex flex-wrap gap-2">{actions}</div>}
       </div>
@@ -64,12 +69,24 @@ export function EmptyState({ title, children }: { title: string; children?: Reac
   );
 }
 
-export function Section({ title, actions, children, className = "" }: { title?: string; actions?: React.ReactNode; children: React.ReactNode; className?: string }) {
+export function Section({
+  title,
+  actions,
+  children,
+  className = "",
+  shop = false,
+}: {
+  title?: string;
+  actions?: React.ReactNode;
+  children: React.ReactNode;
+  className?: string;
+  shop?: boolean;
+}) {
   return (
-    <section className={`card ${className}`}>
+    <section className={`${shop ? "overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm" : "card"} ${className}`}>
       {(title || actions) && (
-        <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-200 px-5 py-3.5">
-          {title && <h2 className="font-display text-lg font-semibold tracking-tight text-brand-950">{title}</h2>}
+        <div className={`flex flex-wrap items-center justify-between gap-2 border-b px-5 py-3.5 ${shop ? "border-slate-100 bg-[#0b1f33] text-white" : "border-slate-200"}`}>
+          {title && <h2 className={shop ? "text-base font-extrabold tracking-tight" : "font-display text-lg font-semibold tracking-tight text-brand-950"}>{title}</h2>}
           {actions}
         </div>
       )}
@@ -150,11 +167,25 @@ export function Pagination({ page, size, total, params }: { page: number; size: 
 }
 
 /** GET ile çalışan filtre çubuğu (JavaScript gerektirmez) */
-export function FilterBar({ children }: { children: React.ReactNode }) {
+export function FilterBar({ children, accent = false }: { children: React.ReactNode; accent?: boolean }) {
   return (
-    <form method="get" className="card mb-4 flex flex-wrap items-end gap-3 p-4">
+    <form
+      method="get"
+      className={
+        accent
+          ? "mb-4 flex flex-wrap items-end gap-3 rounded-2xl border border-slate-200 bg-white p-4 shadow-sm"
+          : "card mb-4 flex flex-wrap items-end gap-3 p-4"
+      }
+    >
       {children}
-      <button type="submit" className="btn-primary py-2">
+      <button
+        type="submit"
+        className={
+          accent
+            ? "inline-flex items-center justify-center rounded-xl bg-orange-500 px-4 py-2 text-sm font-extrabold text-white shadow-sm hover:bg-orange-600"
+            : "btn-primary py-2"
+        }
+      >
         Filtrele
       </button>
     </form>

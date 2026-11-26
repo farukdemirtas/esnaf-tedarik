@@ -31,7 +31,7 @@ export default async function LoginPage({
   const sp = await searchParams;
 
   return (
-    <AuthShell title="Sisteme Giriş" subtitle="Oda tarafından size verilen kullanıcı adı ve şifre ile giriş yapın.">
+    <AuthShell title="Giriş">
       <div className="space-y-4">
         {sp.hata && <Alert tone="error">{ERRORS[sp.hata] ?? ERRORS.gecersiz}</Alert>}
         {sp.cikis && <Alert tone="info">Güvenli çıkış yapıldı.</Alert>}
@@ -41,7 +41,7 @@ export default async function LoginPage({
           <input type="hidden" name="next" value={sp.next ?? ""} />
           <div>
             <label htmlFor="username" className="label">
-              Kullanıcı adı veya e-posta
+              Kullanıcı adı
             </label>
             <input id="username" name="username" className="input" autoComplete="username" required autoFocus maxLength={100} />
           </div>
@@ -51,17 +51,17 @@ export default async function LoginPage({
             </label>
             <input id="password" name="password" type="password" className="input" autoComplete="current-password" required maxLength={200} />
           </div>
-          <button type="submit" className="btn-primary w-full">
-            Giriş Yap
+          <button type="submit" className="w-full rounded-xl bg-orange-500 py-3 text-base font-extrabold text-white transition hover:bg-orange-600">
+            Giriş yap
           </button>
         </form>
 
-        <div className="flex flex-col gap-2.5 border-t border-slate-200/80 pt-4 text-sm">
-          <Link href="/sifremi-unuttum" className="font-medium text-brand-700 transition hover:text-brand-900 hover:underline">
+        <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 text-sm font-bold">
+          <Link href="/sifremi-unuttum" className="text-orange-600 hover:underline">
             Şifremi unuttum
           </Link>
-          <Link href="/basvuru" className="font-medium text-brand-700 transition hover:text-brand-900 hover:underline">
-            Üyelik veya tedarikçi başvurusu
+          <Link href="/basvuru" className="text-[#0b1f33] hover:underline">
+            Başvuru
           </Link>
         </div>
       </div>

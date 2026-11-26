@@ -1,6 +1,5 @@
 import { withBase } from "@/lib/base-path";
 import type { Metadata } from "next";
-import Link from "next/link";
 import { notFound } from "next/navigation";
 import { EmptyState, PageHeader, Section } from "@/components/panel/ui";
 import { ProductGrid } from "@/components/shop/product-card";
@@ -21,9 +20,9 @@ export default async function ShopCatalogDetailPage({ params }: { params: Promis
 
   return (
     <>
-      <PageHeader title={c.title} back={{ href: "/magaza/kataloglar", label: "Kataloglar" }} />
+      <PageHeader shop title={c.title} description={c.supplier.tradeName} back={{ href: "/magaza/kataloglar", label: "Kataloglar" }} />
 
-      <Section className="mb-6">
+      <Section shop className="mb-6">
         <div className="flex flex-col gap-5 sm:flex-row">
           {c.coverPath && (
             // eslint-disable-next-line @next/next/no-img-element
@@ -34,19 +33,11 @@ export default async function ShopCatalogDetailPage({ params }: { params: Promis
             />
           )}
           <div className="min-w-0 flex-1 space-y-2 text-sm text-slate-700">
-            <p>
-              Tedarikçi:{" "}
-              <Link href={`/magaza/tedarikciler/${c.supplier.slug}`} className="font-semibold text-brand-600 hover:underline">
-                {c.supplier.tradeName}
-              </Link>
-            </p>
-            <p>
-              Geçerlilik: {fmtDate(c.startsAt)} – {c.endsAt ? fmtDate(c.endsAt) : "süresiz"}
-            </p>
+            <p className="text-sm text-slate-500">{c.endsAt ? fmtDate(c.endsAt) : "Süresiz"}</p>
             {c.filePath && (
               <p className="pt-2">
-                <a href={withBase(`/api/files/${c.filePath}`)} target="_blank" rel="noopener noreferrer" className="btn-primary inline-flex py-2">
-                  PDF kataloğu aç<span className="sr-only"> (yeni sekmede açılır)</span>
+                <a href={withBase(`/api/files/${c.filePath}`)} target="_blank" rel="noopener noreferrer" className="inline-flex rounded-xl bg-orange-500 px-4 py-2 text-sm font-extrabold text-white">
+                  PDF
                 </a>
               </p>
             )}
@@ -54,10 +45,7 @@ export default async function ShopCatalogDetailPage({ params }: { params: Promis
         </div>
       </Section>
 
-      <h2 className="mb-1 text-lg font-semibold text-slate-900">Katalogdaki ürünler</h2>
-      <p className="mb-3 text-sm text-slate-600">
-        Gösterilen fiyatlar sizin için geçerli güncel fiyatlardır (KDV hariç); PDF katalogdaki fiyatlardan farklı olabilir.
-      </p>
+      <h2 className="mb-3 text-base font-extrabold text-[#0b1f33]">Ürünler</h2>
       {products.length === 0 ? <EmptyState title="Bu katalogdaki ürünler şu an bölgenizde satışta değil." /> : <ProductGrid products={products} />}
     </>
   );

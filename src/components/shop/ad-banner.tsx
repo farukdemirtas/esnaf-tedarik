@@ -1,14 +1,31 @@
 import { withBase } from "@/lib/base-path";
 import { activeAds } from "@/modules/revenue/ads";
+import { AdCarousel } from "./ad-carousel";
 
 /**
  * Banner reklam alanı (sunucu bileşeni). Yayındaki reklamları getirir (gösterim sayılır),
  * tıklama /api/reklam/<id> üzerinden sayılır ve güvenli adrese yönlendirilir.
  * Reklam yoksa hiçbir şey göstermez.
  */
-export async function AdBanner({ chamberId, slotCode, limit = 1, className = "" }: { chamberId: string; slotCode: string; limit?: 1 | 2 | 3; className?: string }) {
-  const ads = await activeAds(chamberId, slotCode, Math.min(3, Math.max(1, limit)));
+export async function AdBanner({ chamberId, slotCode, limit = 5, className = "" }: { chamberId: string; slotCode: string; limit?: number; className?: string }) {
+  const ads = await activeAds(chamberId, slotCode, Math.min(5, Math.max(1, limit)));
   if (ads.length === 0) return null;
+  if (ads.length > 1) {
+    return (
+      <div className={className}>
+        <AdCarousel
+          slides={ads.map((ad) => ({
+            id: ad.id,
+            title: ad.title,
+            src: withBase(`/api/files/${ad.imagePath}`),
+            href: withBase(`/api/reklam/${ad.id}`),
+            width: ad.slot.width,
+            height: ad.slot.height,
+          }))}
+        />
+      </div>
+    );
+  }
   return (
     <section aria-label="Reklam" className={`mb-6 ${className}`}>
       <ul className={`grid gap-3 ${ads.length > 1 ? "lg:grid-cols-2" : ""}`}>

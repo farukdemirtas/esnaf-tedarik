@@ -2,26 +2,26 @@
 
 /*
   ESNAF TEDARİK — görsel dil
-  Derin deniz mavisi + bakır amber; esnaf/toptan ticaret hissi.
+  Lacivert kapalı devre zemin, turuncu eylem rengi.
 */
 @theme {
-  --color-brand-50: #eef8f9;
-  --color-brand-100: #d5eef2;
-  --color-brand-200: #a9dde6;
-  --color-brand-300: #6fc0cf;
-  --color-brand-400: #3a9fb3;
-  --color-brand-500: #1f7f96;
-  --color-brand-600: #17657a;
-  --color-brand-700: #145064;
-  --color-brand-800: #143f4f;
-  --color-brand-900: #123442;
-  --color-brand-950: #0a1f29;
-  --color-accent-300: #f3c978;
-  --color-accent-400: #e8b04a;
-  --color-accent-500: #d4941f;
-  --color-accent-600: #b87514;
-  --color-surface: #f3f6f4;
-  --color-ink: #12202a;
+  --color-brand-50: #eef3f8;
+  --color-brand-100: #d5e2ef;
+  --color-brand-200: #a9c3db;
+  --color-brand-300: #6f98bf;
+  --color-brand-400: #3a6f9b;
+  --color-brand-500: #1d4e89;
+  --color-brand-600: #163a66;
+  --color-brand-700: #12324d;
+  --color-brand-800: #0b1f33;
+  --color-brand-900: #081828;
+  --color-brand-950: #040e18;
+  --color-accent-300: #fdba74;
+  --color-accent-400: #fb923c;
+  --color-accent-500: #f97316;
+  --color-accent-600: #ea580c;
+  --color-surface: #f4f6f9;
+  --color-ink: #0b1f33;
   --font-sans: var(--font-jakarta), ui-sans-serif, system-ui, sans-serif;
   --font-display: var(--font-fraunces), ui-serif, Georgia, serif;
 }
@@ -33,11 +33,6 @@ html {
 
 body {
   background-color: var(--color-surface);
-  background-image:
-    radial-gradient(ellipse 90% 55% at 0% -10%, rgba(31, 127, 150, 0.11), transparent 55%),
-    radial-gradient(ellipse 70% 45% at 100% 0%, rgba(212, 148, 31, 0.08), transparent 50%),
-    linear-gradient(180deg, #f7faf8 0%, #eef3f1 100%);
-  background-attachment: fixed;
   color: var(--color-ink);
 }
 
@@ -98,7 +93,7 @@ body {
 }
 
 @utility btn-primary {
-  @apply btn bg-brand-700 text-white shadow-[0_8px_20px_-10px_rgba(20,80,100,0.65)] hover:bg-brand-800 hover:shadow-[0_12px_24px_-10px_rgba(20,80,100,0.7)] focus-visible:ring-brand-500;
+  @apply btn bg-[#0b1f33] text-white shadow-sm hover:bg-[#16344f] focus-visible:ring-orange-400;
 }
 
 @utility btn-secondary {

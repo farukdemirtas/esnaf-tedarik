@@ -1,4 +1,3 @@
-import { Badge } from "@/components/panel/ui";
 import { ProductCard } from "@/components/shop/product-card";
 import type { AuthContext } from "@/modules/auth/context";
 import { sponsoredProducts } from "@/modules/shop/catalog";
@@ -9,16 +8,13 @@ export async function SponsoredStrip({ auth, limit = 4, className = "mt-8" }: { 
   if (products.length === 0) return null;
   return (
     <section className={className} aria-labelledby="one-cikan-urunler">
-      <h2 id="one-cikan-urunler" className="mb-3 text-lg font-semibold text-slate-900">
-        Öne çıkan ürünler
+      <h2 id="one-cikan-urunler" className="mb-3 text-lg font-extrabold tracking-tight text-slate-900">
+        Haftanın fırsat vitrini
       </h2>
       <ul className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
         {products.map((p) => (
-          <li key={p.id} className="relative flex">
-            <ProductCard product={p} />
-            <span className="pointer-events-none absolute top-2 right-2">
-              <Badge tone="blue">Sponsorlu</Badge>
-            </span>
+          <li key={p.id} className="flex">
+            <ProductCard product={p} ribbon="Sponsorlu" />
           </li>
         ))}
       </ul>

@@ -287,7 +287,7 @@ export function SubmitButton({
   className = "",
 }: {
   children: React.ReactNode;
-  variant?: "primary" | "secondary" | "danger" | "small" | "small-danger";
+  variant?: "primary" | "secondary" | "danger" | "small" | "small-danger" | "orange";
   name?: string;
   value?: string;
   className?: string;
@@ -299,6 +299,8 @@ export function SubmitButton({
     danger: "btn bg-red-600 text-white hover:bg-red-700 focus-visible:ring-red-500",
     small: "rounded-md border border-slate-300 bg-white px-2.5 py-1.5 text-sm font-medium text-slate-700 hover:bg-slate-50 disabled:opacity-60",
     "small-danger": "rounded-md border border-red-200 bg-white px-2.5 py-1.5 text-sm font-medium text-red-700 hover:bg-red-50 disabled:opacity-60",
+    orange:
+      "inline-flex items-center justify-center rounded-xl bg-orange-500 px-4 py-2.5 text-sm font-extrabold text-white shadow-sm transition hover:bg-orange-600 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-orange-400 disabled:cursor-not-allowed disabled:opacity-60",
   }[variant];
   return (
     <button type="submit" name={name} value={value} disabled={pending} className={`${styles} ${className}`}>

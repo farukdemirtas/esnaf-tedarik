@@ -2,9 +2,10 @@ import { withBase } from "@/lib/base-path";
 import Link from "next/link";
 import { Alert } from "@/components/brand";
 import { Badge } from "@/components/panel/ui";
-import { fmtMoney, fmtNumber, PACK_TYPE, UNIT_TYPE } from "@/lib/format";
+import { fmtMoney, PACK_TYPE, UNIT_TYPE } from "@/lib/format";
 import type { ProductSummary, StockState } from "@/modules/shop/catalog";
 import type { ShopContext } from "@/modules/shop/context";
+import { AddToCart } from "./add-to-cart";
 
 /** 1 = Pazartesi … 7 = Pazar */
 const DAY_SHORT = ["Pzt", "Sal", "Çar", "Per", "Cum", "Cmt", "Paz"];
@@ -74,48 +75,115 @@ export function ProductImage({ path, alt, className = "" }: { path: string | nul
   return <img src={withBase(`/api/files/${path}`)} alt={alt} loading="lazy" className={`bg-white object-contain ${className}`} />;
 }
 
-export function ProductCard({ product: p }: { product: ProductSummary }) {
+/** 12'li, 4'lü, 6'lı gibi koli adedi. */
+function packCountLabel(units: number, pack: string) {
+  const ones = units % 10;
+  const tens = Math.floor(units / 10) % 10;
+  const vowel =
+    ones === 0
+      ? ({ 1: "u", 2: "i", 3: "u", 4: "ı", 5: "i", 6: "ı", 7: "i", 8: "i", 9: "a" } as Record<number, string>)[tens] ?? "i"
+      : ({ 1: "i", 2: "i", 3: "ü", 4: "ü", 5: "i", 6: "ı", 7: "i", 8: "i", 9: "u" } as Record<number, string>)[ones] ?? "i";
+  return `${units}'l${vowel} ${pack}`;
+}
+
+function offPercent(list: { toString(): string }, final: { toString(): string }) {
+  const base = Number(list);
+  const price = Number(final);
+  if (!base || price >= base) return 0;
+  return Math.round((1 - price / base) * 100);
+}
+
+export function ProductCard({ product: p, ribbon }: { product: ProductSummary; ribbon?: string }) {
   const best = p.best;
-  const discounted = best && best.finalPackPrice.lt(best.listPackPrice);
+  const discounted = !!best && best.finalPackPrice.lt(best.listPackPrice);
+  const off = best && discounted ? offPercent(best.listPackPrice, best.finalPackPrice) : 0;
+  const packKind = best ? (PACK_TYPE[best.packType] ?? best.packType).toLocaleLowerCase("tr") : "";
+  const pack = best ? packCountLabel(Math.max(1, best.unitsPerPack), packKind) : "";
+  const days = best ? fmtDeliveryDays(best.deliveryDays) : "";
+  const tag = ribbon || best?.campaignTitle || (best?.stock === "low" ? "Az kaldı" : null);
   return (
-    <article className="card group flex w-full flex-col overflow-hidden hover:-translate-y-0.5 hover:border-brand-200/80 hover:shadow-[0_18px_40px_-24px_rgba(20,80,100,0.45)]">
-      <Link href={`/magaza/urun/${p.id}`} className="flex flex-1 flex-col focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500">
-        <div className="relative overflow-hidden bg-gradient-to-b from-slate-50 to-white">
-          <ProductImage path={p.imagePath} alt={p.name} className="aspect-square w-full transition duration-500 group-hover:scale-[1.03]" />
-          {p.hasCampaign && (
-            <span className="absolute top-2.5 left-2.5">
-              <Badge tone="amber">Kampanya</Badge>
-            </span>
+    <article className="group flex h-full w-full flex-col overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm transition duration-200 hover:-translate-y-0.5 hover:shadow-md">
+      <div className="relative aspect-[4/3] overflow-hidden border-b border-slate-100 bg-slate-50">
+        <Link href={`/magaza/urun/${p.id}`} className="block h-full focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-orange-400">
+          <ProductImage path={p.imagePath} alt={p.name} className="h-full w-full object-contain transition duration-300 group-hover:scale-105" />
+        </Link>
+        {(off > 0 || tag) && (
+          <div className="pointer-events-none absolute inset-x-2 top-2 flex items-center justify-between gap-2">
+            {off > 0 ? (
+              <span className="inline-flex h-7 shrink-0 items-center gap-1 rounded-lg bg-red-600 px-2 text-white shadow-md">
+                <span className="text-sm font-extrabold leading-none tabular-nums">%{off}</span>
+                <span className="text-[10px] font-bold leading-none tracking-wide">İNDİRİM</span>
+              </span>
+            ) : (
+              <span />
+            )}
+            {tag ? (
+              <span className="inline-flex h-7 max-w-[58%] items-center truncate rounded-lg bg-orange-500 px-2 text-[11px] font-extrabold leading-none text-white shadow-sm">
+                {tag}
+              </span>
+            ) : null}
+          </div>
+        )}
+      </div>
+      <div className="flex flex-1 flex-col justify-between gap-3 p-3.5 sm:p-4">
+        <div>
+          {best && (
+            <p className="mb-1 flex items-center gap-1.5 text-[11px] font-bold text-[#0b1f33]">
+              <span aria-hidden className="h-1.5 w-1.5 shrink-0 rounded-full bg-orange-500" />
+              <span className="truncate">{best.supplier.name}</span>
+            </p>
+          )}
+          <h3>
+            <Link href={`/magaza/urun/${p.id}`} className="line-clamp-2 min-h-10 text-sm font-bold leading-snug text-slate-900 hover:text-orange-700">
+              {p.name}
+            </Link>
+          </h3>
+          {pack && (
+            <p className="mt-2 inline-flex items-center rounded-lg bg-[#0b1f33] px-2.5 py-1 text-sm font-extrabold tracking-tight text-white">
+              {pack}
+            </p>
+          )}
+          <p className="mt-1.5 truncate text-[11px] text-slate-500">
+            {p.brand.name}
+            {p.offerCount > 1 ? ` · ${p.offerCount} tedarikçi` : ""}
+          </p>
+          {days && days !== "Belirtilmemiş" && (
+            <p className="mt-2 inline-flex rounded-lg border border-emerald-200 bg-emerald-50 px-2.5 py-1 text-[11px] font-semibold text-emerald-800">
+              Sevkiyat: {days}
+            </p>
           )}
         </div>
-        <div className="flex flex-1 flex-col border-t border-slate-100/80 p-3.5">
-          <div className="text-[11px] font-semibold uppercase tracking-[0.06em] text-slate-500">{p.brand.name}</div>
-          <h3 className="mt-1 line-clamp-2 text-sm font-semibold leading-snug text-brand-950">{p.name}</h3>
-          {best ? (
-            <div className="mt-auto pt-3">
-              <div className="text-xs text-slate-500">
-                {PACK_TYPE[best.packType] ?? best.packType}
-                {best.unitsPerPack > 1 && ` × ${best.unitsPerPack}`} · KDV hariç
-              </div>
-              <div className="mt-0.5 flex flex-wrap items-baseline gap-x-2">
-                <span className="font-display text-xl font-semibold tabular-nums tracking-tight text-brand-800">{fmtMoney(best.finalPackPrice)}</span>
-                {discounted && <span className="text-xs text-slate-400 line-through tabular-nums">{fmtMoney(best.listPackPrice)}</span>}
-              </div>
-              <div className="text-xs text-slate-600 tabular-nums">KDV dahil {fmtMoney(best.finalPackPriceVat)}</div>
-              <div className="text-xs text-slate-500 tabular-nums">
-                Birim: {fmtMoney(best.unitPrice)} / {unitLabel(p.unitType)}
-                {p.unitAmount && ` (${fmtNumber(p.unitAmount)})`}
-              </div>
-              <div className="mt-2.5 flex flex-wrap items-center gap-1.5">
-                <StockBadge state={best.stock} />
-                <span className="text-xs text-slate-500">{p.offerCount} tedarikçi</span>
-              </div>
+        {best ? (
+          <div className="border-t border-slate-100 pt-3">
+            <div className="flex items-center justify-between text-xs text-slate-500 tabular-nums">
+              <span>Piyasa fiyatı</span>
+              <span className={discounted ? "font-medium line-through" : "font-medium"}>{fmtMoney(best.listPackPrice)}</span>
             </div>
-          ) : (
-            <div className="mt-auto pt-3 text-xs text-slate-500">Bölgenizde teklif yok</div>
-          )}
-        </div>
-      </Link>
+            <div className="mt-0.5 flex items-baseline justify-between gap-2 tabular-nums">
+              <span className="text-[11px] font-bold text-[#0b1f33]">Odaya özel koli fiyatı</span>
+              <span className="text-lg font-extrabold text-orange-600">{fmtMoney(best.finalPackPrice)}</span>
+            </div>
+            <p className="mt-0.5 text-right text-[11px] text-slate-500 tabular-nums">
+              KDV dahil {fmtMoney(best.finalPackPriceVat)} · {fmtMoney(best.unitPrice)} / {unitLabel(p.unitType)}
+            </p>
+            <div className="mt-3 flex items-center justify-between gap-2">
+              <StockBadge state={best.stock} />
+            </div>
+            <div className="mt-3">
+              <AddToCart
+                offerId={best.offerId}
+                minOrderQty={best.minOrderQty.toString()}
+                orderStep={best.orderStep.toString()}
+                packLabel={packLabel(best.packType)}
+                outOfStock={best.stock === "out"}
+                label={`${p.name} — ${best.supplier.name}`}
+              />
+            </div>
+          </div>
+        ) : (
+          <p className="text-xs text-slate-500">Bölgenizde teklif yok</p>
+        )}
+      </div>
     </article>
   );
 }

@@ -18,8 +18,8 @@ import { supplierEntitlements } from "./packages";
  */
 
 export const AD_SLOTS = [
-  { code: "home-top", name: "Mağaza ana sayfa üst bant", width: 1200, height: 300 },
-  { code: "products-top", name: "Ürünler sayfası üst bant", width: 1200, height: 200 },
+  { code: "home-top", name: "Mağaza ana sayfa üst bant", width: 1200, height: 480 },
+  { code: "products-top", name: "Ürünler sayfası üst bant", width: 1200, height: 480 },
 ] as const;
 
 const zTarget = z.preprocess(
@@ -55,7 +55,11 @@ async function slotOf(chamberId: string, slotId: string) {
 /** Oda için reklam alanları; yoksa varsayılanları oluşturur */
 export async function ensureSlots(chamberId: string) {
   for (const s of AD_SLOTS)
-    await db.adSlot.upsert({ where: { chamberId_code: { chamberId, code: s.code } }, update: {}, create: { chamberId, ...s } });
+    await db.adSlot.upsert({
+      where: { chamberId_code: { chamberId, code: s.code } },
+      update: { name: s.name, width: s.width, height: s.height },
+      create: { chamberId, ...s },
+    });
   return db.adSlot.findMany({ where: { chamberId }, orderBy: { code: "asc" } });
 }
 

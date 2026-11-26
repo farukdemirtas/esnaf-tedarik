@@ -38,12 +38,12 @@ function SummaryRows({ totals }: { totals: TotalsView }) {
   return (
     <dl className="space-y-2 text-sm">
       <div className="flex justify-between gap-4 text-slate-600">
-        <dt>Ara toplam</dt>
-        <dd className="tabular-nums text-slate-900">{fmtMoney(totals.subtotal)}</dd>
+        <dt>Piyasa tutarı</dt>
+        <dd className={`tabular-nums text-slate-900 ${discount > 0 ? "line-through" : ""}`}>{fmtMoney(totals.subtotal)}</dd>
       </div>
       {discount > 0 && (
-        <div className="flex justify-between gap-4 text-emerald-700">
-          <dt>İndirim</dt>
+        <div className="flex justify-between gap-4 font-semibold text-emerald-700">
+          <dt>Oda üyeliği kazancınız</dt>
           <dd className="tabular-nums">−{fmtMoney(totals.discountTotal)}</dd>
         </div>
       )}
@@ -67,23 +67,22 @@ function CartLineCard({ line }: { line: CartLine }) {
   );
 
   return (
-    <li className={`flex gap-3 px-4 py-4 sm:gap-4 sm:px-5 ${line.blocking ? "bg-red-50/70" : ""}`}>
-      <Link href={`/magaza/urun/${offer.productId}`} aria-label={offer.product.name} className="shrink-0 overflow-hidden rounded-xl border border-slate-100">
-        <ProductImage path={image} alt="" className="h-20 w-20 sm:h-24 sm:w-24" />
+    <li className={`flex gap-3 rounded-xl border border-slate-200 bg-white p-3 ${line.blocking ? "border-red-200 bg-red-50/70" : ""}`}>
+      <Link href={`/magaza/urun/${offer.productId}`} aria-label={offer.product.name} className="h-16 w-16 shrink-0 overflow-hidden rounded-lg border border-slate-100">
+        <ProductImage path={image} alt="" className="h-16 w-16" />
       </Link>
       <div className="min-w-0 flex-1">
         <div className="flex items-start justify-between gap-3">
           <div className="min-w-0">
-            <Link href={`/magaza/urun/${offer.productId}`} className="line-clamp-2 text-sm font-semibold text-brand-950 hover:text-brand-700">
+            <p className="truncate text-[11px] font-bold text-[#0b1f33]">{offer.product.brand.name}</p>
+            <Link href={`/magaza/urun/${offer.productId}`} className="line-clamp-2 text-sm font-bold text-slate-900 hover:text-orange-700">
               {offer.product.name}
             </Link>
-            <p className="mt-0.5 text-xs text-slate-500">
-              {offer.product.brand.name} · {packLabel(offer.packType, offer.unitsPerPack)}
-            </p>
+            <p className="mt-0.5 text-xs text-slate-500">{packLabel(offer.packType, offer.unitsPerPack)}</p>
           </div>
-          <div className="shrink-0 text-right">
-            <div className="text-sm font-semibold tabular-nums text-brand-950">{fmtMoney(price.lineTotal)}</div>
-            <div className="text-[11px] text-slate-500">KDV dahil</div>
+          <div className="shrink-0 text-right tabular-nums">
+            <div className="text-[10px] text-slate-400">KDV dahil</div>
+            <div className="text-sm font-extrabold text-orange-600">{fmtMoney(price.lineTotal)}</div>
           </div>
         </div>
 
@@ -125,7 +124,7 @@ function CartLineCard({ line }: { line: CartLine }) {
           {rules.length > 0 && <span className="text-xs text-slate-500">{rules.join(" · ")}</span>}
           <ActionForm action={removeCartItemAction} compact className="ml-auto">
             <input type="hidden" name="id" value={line.itemId} />
-            <SubmitButton variant="small">Kaldır</SubmitButton>
+            <SubmitButton variant="small-danger">Sepetten kaldır</SubmitButton>
           </ActionForm>
         </div>
       </div>
@@ -137,15 +136,15 @@ function SupplierCard({ group }: { group: CartGroup }) {
   const days = deliveryDaysText(group.deliveryDays);
   const missing = group.minAmount.minus(group.netAmount);
   return (
-    <section className="card overflow-hidden" aria-labelledby={`g-${group.supplier.id}`}>
-      <div className="flex items-start justify-between gap-3 border-b border-slate-100 px-4 py-3.5 sm:px-5">
+    <section className="space-y-3" aria-labelledby={`g-${group.supplier.id}`}>
+      <div className="flex items-start justify-between gap-3 rounded-xl bg-[#0b1f33] px-4 py-3 text-white">
         <div className="min-w-0">
-          <h2 id={`g-${group.supplier.id}`} className="truncate text-base font-semibold text-brand-950">
-            <Link href={`/magaza/tedarikciler/${group.supplier.slug}`} className="hover:text-brand-700">
+          <h2 id={`g-${group.supplier.id}`} className="truncate text-base font-extrabold">
+            <Link href={`/magaza/tedarikciler/${group.supplier.slug}`} className="hover:text-orange-200">
               {group.supplier.tradeName}
             </Link>
           </h2>
-          <p className="mt-0.5 text-xs text-slate-500">
+          <p className="mt-0.5 text-xs text-sky-100">
             {group.lines.length} ürün
             {days ? ` · Teslimat: ${days}` : ""}
           </p>
@@ -160,7 +159,7 @@ function SupplierCard({ group }: { group: CartGroup }) {
           Bu tedarikçi için en az {fmtMoney(group.minAmount)} gerekiyor. {fmtMoney(missing)} daha ekleyin.
         </p>
       )}
-      <ul className="divide-y divide-slate-100">
+      <ul className="space-y-3">
         {group.lines.map((line) => (
           <CartLineCard key={line.itemId} line={line} />
         ))}
@@ -184,10 +183,11 @@ export default async function CartPage() {
   if (cart.groups.length === 0) {
     return (
       <>
-        <PageHeader title="Sepet" />
-        <EmptyState title="Sepetiniz boş.">
-          <Link href="/magaza/urunler" className="font-semibold text-brand-700 hover:underline">
-            Ürünlere göz atın
+        <PageHeader title="Toptan sipariş sepetim" description={auth.member?.name} />
+        <EmptyState title="Toptan sepetiniz şu an boş.">
+          Odaya özel koli fiyatlarından yararlanmak için ürünleri sepete ekleyin.{" "}
+          <Link href="/magaza/urunler" className="font-bold text-[#0b1f33] underline">
+            Ürünleri incele
           </Link>
         </EmptyState>
       </>
@@ -197,8 +197,8 @@ export default async function CartPage() {
   return (
     <>
       <PageHeader
-        title="Sepet"
-        description={`${itemCount} ürün`}
+        title="Toptan sipariş sepetim"
+        description={`${auth.member?.name ?? ""} · ${itemCount} ürün`}
         actions={
           <ActionForm action={clearCartAction} compact confirm="Sepetteki tüm ürünler çıkarılsın mı?">
             <SubmitButton variant="small">Sepeti boşalt</SubmitButton>
@@ -222,19 +222,20 @@ export default async function CartPage() {
           {cart.groups.map((group) => (
             <SupplierCard key={group.supplier.id} group={group} />
           ))}
-          <Link href="/magaza/urunler" className="inline-block text-sm font-semibold text-brand-700 hover:underline">
+          <Link href="/magaza/urunler" className="inline-flex rounded-xl bg-[#0b1f33] px-4 py-2.5 text-xs font-bold text-white hover:bg-[#16344f]">
             Alışverişe devam et
           </Link>
         </div>
 
-        <aside className="card sticky top-24 p-5">
-          <h2 className="font-display text-lg font-semibold text-brand-950">Sipariş özeti</h2>
+        <aside className="sticky top-24 overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-md">
+          <h2 className="bg-[#0b1f33] px-5 py-3.5 text-base font-extrabold text-white">Sipariş özeti</h2>
+          <div className="p-5">
           <div className="mt-4">
             <SummaryRows totals={orderable.length > 0 ? cart.orderableTotals : cart.totals} />
           </div>
           <div className="mt-3 flex items-baseline justify-between border-t border-slate-100 pt-3">
-            <span className="text-sm font-semibold text-slate-700">Toplam</span>
-            <span className="font-display text-2xl font-semibold tabular-nums text-brand-800">
+            <span className="text-base font-extrabold text-[#0b1f33]">Ödenecek toplam</span>
+            <span className="text-xl font-extrabold tabular-nums text-orange-600">
               {fmtMoney(orderable.length > 0 ? cart.orderableTotals.grandTotal : cart.totals.grandTotal)}
             </span>
           </div>
@@ -255,7 +256,7 @@ export default async function CartPage() {
               </Alert>
             ) : cart.hasPriceChange ? (
               <ActionForm action={acceptCartPricesAction}>
-                <SubmitButton className="w-full">Güncel fiyatları onayla</SubmitButton>
+                <SubmitButton variant="orange" className="min-h-[46px] w-full">Güncel fiyatları onayla</SubmitButton>
               </ActionForm>
             ) : orderable.length === 0 ? (
               <p className="text-sm text-slate-600">Asgari tutarı tamamlayın veya işaretli ürün sorunlarını giderin.</p>
@@ -299,9 +300,10 @@ export default async function CartPage() {
                 {cart.groups.length > orderable.length && (
                   <p className="text-xs text-slate-500">Tutarı yetmeyen tedarikçilerin ürünleri sepette kalır.</p>
                 )}
-                <SubmitButton className="w-full">Siparişi ver</SubmitButton>
+                <SubmitButton variant="orange" className="min-h-[46px] w-full">Siparişi onayla</SubmitButton>
               </ActionForm>
             )}
+          </div>
           </div>
         </aside>
       </div>

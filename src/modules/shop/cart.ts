@@ -156,6 +156,14 @@ export async function cartCount(auth: AuthContext) {
   return db.cartItem.count({ where: { cart: { memberId: auth.member.id } } });
 }
 
+/** Üst çubuk: satır adedi ve KDV dahil sepet tutarı. */
+export async function cartHeader(auth: AuthContext) {
+  if (!auth.member || !auth.permissions.has("memberSelf.cart")) return { count: 0, total: null as Prisma.Decimal | null };
+  const ctx = await shopContext(auth);
+  const view = await evaluateCart(db, ctx, await cartItems(ctx.memberId));
+  return { count: view.itemCount, total: view.totals.grandTotal };
+}
+
 async function ensureCart(memberId: string, tx: Tx = db) {
   return tx.cart.upsert({ where: { memberId }, update: {}, create: { memberId }, select: { id: true } });
 }

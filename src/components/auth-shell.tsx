@@ -1,74 +1,39 @@
-import { DeliveryScene } from "./delivery-scene";
+import { ShelfScene } from "./delivery-scene";
 import { Logo } from "./brand";
 
 /** Giriş ve şifre sayfaları için ortak çerçeve */
 export function AuthShell({ title, subtitle, children }: { title: string; subtitle?: string; children: React.ReactNode }) {
   return (
-    <main className="grid min-h-dvh lg:grid-cols-[minmax(0,1.35fr)_minmax(0,440px)]">
-      <section className="relative hidden overflow-hidden text-white lg:flex lg:items-center lg:p-10 xl:p-14">
-        <div
-          className="absolute inset-0"
-          style={{
-            background:
-              "linear-gradient(145deg, #0a1f29 0%, #145064 42%, #17657a 72%, #1f7f96 100%)",
-            backgroundSize: "160% 160%",
-            animation: "et-shimmer 14s ease-in-out infinite",
-          }}
-        />
-        <div
-          className="pointer-events-none absolute -left-16 top-24 h-72 w-72 rounded-full blur-3xl"
-          style={{ background: "rgba(232,176,74,0.22)", animation: "et-soft-pulse 7s ease-in-out infinite" }}
-        />
-        <div
-          className="pointer-events-none absolute -right-10 bottom-10 h-80 w-80 rounded-full blur-3xl"
-          style={{ background: "rgba(169,221,230,0.18)", animation: "et-soft-pulse 9s ease-in-out infinite 1s" }}
-        />
-        <div
-          className="pointer-events-none absolute inset-0 opacity-[0.12]"
-          style={{
-            backgroundImage:
-              "linear-gradient(rgba(255,255,255,0.35) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,0.35) 1px, transparent 1px)",
-            backgroundSize: "48px 48px",
-            maskImage: "radial-gradient(ellipse at center, black 20%, transparent 75%)",
-          }}
-        />
+    <main className="min-h-dvh overflow-x-hidden bg-[#f4f6f9] lg:grid lg:grid-cols-[minmax(0,1.2fr)_minmax(360px,440px)]">
+      <section className="relative hidden overflow-hidden text-white lg:flex lg:flex-col lg:justify-between lg:p-10 xl:p-14">
+        <div className="absolute inset-0 bg-gradient-to-br from-[#0b1f33] via-[#12324d] to-[#1d4e89]" />
+        <div className="pointer-events-none absolute -right-16 bottom-0 h-80 w-80 rounded-full bg-orange-500/25 blur-3xl" />
+        <div className="pointer-events-none absolute top-10 -left-10 h-56 w-56 rounded-full bg-sky-300/10 blur-3xl" />
 
-        <div className="relative z-10 grid w-full items-center gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(220px,42%)] xl:gap-10">
-          <div className="animate-rise">
-            <Logo size="lg" inverted />
-            <p className="mt-8 mb-3 text-xs font-semibold uppercase tracking-[0.18em] text-accent-300">Esnaf odası platformu</p>
-            <h2 className="font-display text-3xl font-semibold leading-[1.15] tracking-tight xl:text-[2.65rem]">
-              Bakkal ve marketler için
-              <span className="block text-accent-300">tek noktadan toptan tedarik</span>
-            </h2>
-            <ul className="mt-6 space-y-3 text-[15px] leading-relaxed text-brand-100/95">
-              {[
-                "Farklı tedarikçilerin fiyatlarını tek ekranda karşılaştırın",
-                "Tek sepetle birden fazla firmaya sipariş verin",
-                "Odaya özel kampanyalardan yararlanın",
-              ].map((item) => (
-                <li key={item} className="flex gap-3">
-                  <span className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-accent-400" aria-hidden />
-                  <span>{item}</span>
-                </li>
-              ))}
-            </ul>
-            <p className="mt-8 text-sm text-brand-100/80">Samsun Bakkallar ve Her Çeşit Bayiler Esnaf Odası</p>
-          </div>
-          <DeliveryScene className="mx-auto h-auto w-full max-w-[460px] drop-shadow-[0_18px_30px_rgba(0,0,0,0.18)]" />
+        <div className="relative z-10">
+          <Logo size="lg" inverted />
+          <p className="mt-10 text-xs font-bold tracking-[0.16em] text-orange-300 uppercase">Kapalı devre B2B</p>
+          <h2 className="mt-3 max-w-md text-4xl font-extrabold tracking-tight text-balance xl:text-5xl">Koli fiyatı, tek ekranda</h2>
+          <p className="mt-3 max-w-sm text-sm text-sky-100">Onaylı tedarikçi, odaya özel fiyat.</p>
         </div>
+
+        <ShelfScene className="relative z-10 mx-auto w-full max-w-[480px]" />
+        <p className="relative z-10 text-sm text-sky-100">Samsun Bakkallar ve Her Çeşit Bayiler Esnaf Odası</p>
       </section>
 
-      <section className="relative flex flex-col justify-center px-4 py-10 sm:px-10">
-        <div className="pointer-events-none absolute inset-0 lg:hidden" style={{ background: "linear-gradient(180deg, rgba(20,80,100,0.08), transparent 40%)" }} />
-        <div className="relative mx-auto w-full max-w-sm animate-rise">
-          <div className="mb-8 lg:hidden">
-            <Logo />
-          </div>
-          <div className="card p-6 sm:p-7">
-            <h1 className="font-display text-2xl font-semibold tracking-tight text-brand-950">{title}</h1>
-            {subtitle && <p className="mt-1.5 text-sm leading-relaxed text-slate-600">{subtitle}</p>}
-            <div className="mt-6">{children}</div>
+      <section className="flex w-full min-w-0 flex-col">
+        <div className="relative overflow-hidden bg-gradient-to-br from-[#0b1f33] via-[#12324d] to-[#1d4e89] px-5 py-6 text-white lg:hidden">
+          <Logo inverted />
+          <p className="mt-4 text-lg font-extrabold">Koli fiyatı, tek ekranda</p>
+        </div>
+
+        <div className="flex flex-1 flex-col justify-center px-4 py-8 sm:px-10">
+          <div className="mx-auto w-full max-w-sm">
+            <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm sm:p-7">
+              <h1 className="text-xl font-extrabold tracking-tight text-[#0b1f33]">{title}</h1>
+              {subtitle && <p className="mt-1 text-sm text-slate-500">{subtitle}</p>}
+              <div className="mt-5">{children}</div>
+            </div>
           </div>
         </div>
       </section>

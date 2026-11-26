@@ -51,8 +51,8 @@ function TotalsList({ t }: { t: { subtotal: Money; discountTotal: Money; vatTota
         <dd className="tabular-nums">{fmtMoney(t.vatTotal)}</dd>
       </div>
       <div className="flex justify-between gap-4 border-t border-slate-200 pt-2 text-base font-bold">
-        <dt>Genel toplam</dt>
-        <dd className="tabular-nums">{fmtMoney(t.grandTotal)}</dd>
+        <dt className="text-[#0b1f33]">Toplam</dt>
+        <dd className="text-orange-600 tabular-nums">{fmtMoney(t.grandTotal)}</dd>
       </div>
     </dl>
   );
@@ -79,14 +79,15 @@ export default async function MyOrderDetailPage({
   return (
     <>
       <PageHeader
-        title={`Sipariş ${order.orderNumber}`}
-        description={`${fmtDateTime(order.createdAt)} · ${order.supplierOrders.length} tedarikçi`}
-        back={{ href: "/magaza/siparislerim", label: "Siparişlerim" }}
+        shop
+        title={order.orderNumber}
+        description={`${fmtDateTime(order.createdAt)} · ${fmtMoney(order.grandTotal)}`}
+        back={{ href: "/magaza/siparislerim", label: "Siparişler" }}
         actions={
           canCart ? (
             <ActionForm action={reorderAction} compact className="text-right">
               <input type="hidden" name="id" value={order.id} />
-              <SubmitButton variant="secondary">Tümünü tekrar sipariş et</SubmitButton>
+              <SubmitButton variant="orange">Tekrar sipariş</SubmitButton>
               <div className="mt-1">
                 <Link href="/magaza/sepet" className="text-xs font-semibold text-brand-600 hover:underline">
                   Sepete git →
@@ -100,15 +101,15 @@ export default async function MyOrderDetailPage({
       {sp.yeni === "1" && (
         <div className="mb-6">
           <Alert tone="success">
-            <span className="font-semibold">Siparişiniz alındı.</span> Tedarikçilere iletildi; onayladıklarında bildirim alacaksınız.
+            Sipariş alındı.
             {kalan > 0 && (
               <>
                 {" "}
-                Asgari tutarı karşılanmayan {kalan} tedarikçinin ürünleri{" "}
+                {kalan} tedarikçinin ürünü{" "}
                 <Link href="/magaza/sepet" className="font-semibold underline">
-                  sepetinizde
+                  sepette
                 </Link>{" "}
-                bekliyor.
+                kaldı.
               </>
             )}
           </Alert>

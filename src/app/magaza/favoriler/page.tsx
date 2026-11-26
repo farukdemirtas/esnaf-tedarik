@@ -15,7 +15,7 @@ export default async function FavoritesPage({ searchParams }: { searchParams: Pr
 
   return (
     <>
-      <PageHeader title="Favorilerim" description="Sık aldığınız ürünlere buradan hızlıca ulaşın." />
+      <PageHeader shop title="Favoriler" />
       <DeliveryNotice ctx={list.ctx} />
       {list.hiddenCount > 0 && (
         <div className="mb-4">
@@ -24,12 +24,10 @@ export default async function FavoritesPage({ searchParams }: { searchParams: Pr
       )}
       {list.items.length === 0 ? (
         list.hiddenCount > 0 ? null : (
-          <EmptyState title="Henüz favori ürününüz yok.">
-            Ürün sayfasındaki &quot;Favorilere ekle&quot; düğmesiyle ekleyebilirsiniz.{" "}
-            <Link href="/magaza/urunler" className="text-brand-600 hover:underline">
-              Ürünlere göz atın
+          <EmptyState title="Favori ürün yok.">
+            <Link href="/magaza/urunler" className="font-bold text-orange-600 hover:underline">
+              Ürünlere bak
             </Link>
-            .
           </EmptyState>
         )
       ) : (

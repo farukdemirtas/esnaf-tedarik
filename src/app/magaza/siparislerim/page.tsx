@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { EmptyState, PageHeader, Pagination, StatusBadge, Table, Td } from "@/components/panel/ui";
+import { EmptyState, PageHeader, Pagination, StatusBadge } from "@/components/panel/ui";
 import { requireMemberPage } from "@/lib/auth/member-page";
 import { fmtDateTime, fmtMoney, ORDER_STATUS } from "@/lib/format";
 import { listMyOrders } from "@/modules/orders/member";
@@ -30,11 +30,11 @@ export default async function MyOrdersPage({ searchParams }: { searchParams: Pro
   return (
     <>
       <PageHeader
+        shop
         title="Siparişlerim"
-        description="Verdiğiniz siparişler. Her siparişte, tedarikçi başına ayrı bir alt sipariş ve durum bulunur."
         actions={
-          <Link href="/magaza/sepet" className="btn-secondary px-3 py-1.5 text-sm">
-            Sepete git
+          <Link href="/magaza/sepet" className="rounded-xl bg-orange-500 px-3 py-2 text-sm font-extrabold text-white hover:bg-orange-600">
+            Sepet
           </Link>
         }
       />
@@ -47,8 +47,8 @@ export default async function MyOrdersPage({ searchParams }: { searchParams: Pro
               key={t.value || "all"}
               href={t.value ? `?durum=${t.value}` : "/magaza/siparislerim"}
               aria-current={isActive ? "page" : undefined}
-              className={`inline-flex shrink-0 items-center rounded-full border px-3.5 py-1.5 text-sm font-medium transition ${
-                isActive ? "border-brand-600 bg-brand-600 text-white" : "border-slate-300 bg-white text-slate-700 hover:bg-slate-50"
+              className={`inline-flex shrink-0 items-center rounded-full border px-3.5 py-1.5 text-sm font-bold transition ${
+                isActive ? "border-[#0b1f33] bg-[#0b1f33] text-white" : "border-slate-200 bg-white text-slate-700 hover:border-orange-300 hover:text-orange-700"
               }`}
             >
               {t.label}
@@ -62,44 +62,35 @@ export default async function MyOrdersPage({ searchParams }: { searchParams: Pro
           <EmptyState title="Bu durumda sipariş bulunamadı.">Farklı bir durum seçin.</EmptyState>
         ) : (
           <EmptyState title="Henüz siparişiniz yok.">
-            <Link href="/magaza/urunler" className="font-semibold text-brand-600 hover:underline">
-              Ürünlere göz atın
-            </Link>{" "}
-            ve ilk siparişinizi verin.
+            <Link href="/magaza/urunler" className="font-bold text-orange-600 hover:underline">
+              Ürünlere bak
+            </Link>
           </EmptyState>
         )
       ) : (
-        <Table head={["Sipariş no", "Tarih", "Tedarikçiler", "Tutar (KDV dahil)", ""]}>
+        <ul className="space-y-3">
           {r.items.map((o) => (
-            <tr key={o.id} className="hover:bg-slate-50">
-              <Td>
-                <Link href={`/magaza/siparislerim/${o.id}`} className="font-mono font-semibold text-brand-700 hover:underline">
-                  {o.orderNumber}
-                </Link>
-              </Td>
-              <Td className="whitespace-nowrap text-xs">{fmtDateTime(o.createdAt)}</Td>
-              <Td>
-                <ul className="space-y-1.5">
+            <li key={o.id}>
+              <Link href={`/magaza/siparislerim/${o.id}`} className="block rounded-2xl border border-slate-200 bg-white p-4 shadow-sm transition hover:border-orange-300">
+                <div className="flex items-start justify-between gap-3">
+                  <div>
+                    <div className="font-extrabold text-[#0b1f33]">{o.orderNumber}</div>
+                    <div className="mt-0.5 text-xs text-slate-500">{fmtDateTime(o.createdAt)}</div>
+                  </div>
+                  <div className="text-lg font-extrabold text-orange-600 tabular-nums">{fmtMoney(o.grandTotal)}</div>
+                </div>
+                <ul className="mt-3 space-y-1.5">
                   {o.supplierOrders.map((so) => (
-                    <li key={so.id} className="flex flex-wrap items-center gap-2">
-                      <span className="font-medium">{so.supplier.tradeName}</span>
+                    <li key={so.id} className="flex flex-wrap items-center gap-2 text-sm">
+                      <span className="font-semibold text-slate-800">{so.supplier.tradeName}</span>
                       <StatusBadge map={ORDER_STATUS} value={so.status} />
-                      <span className="text-xs text-slate-500">
-                        {so._count.items} kalem · {fmtMoney(so.grandTotal)}
-                      </span>
                     </li>
                   ))}
                 </ul>
-              </Td>
-              <Td className="whitespace-nowrap font-medium tabular-nums">{fmtMoney(o.grandTotal)}</Td>
-              <Td>
-                <Link href={`/magaza/siparislerim/${o.id}`} className="text-sm font-semibold text-brand-600 hover:underline">
-                  Ayrıntı<span className="sr-only"> ({o.orderNumber})</span>
-                </Link>
-              </Td>
-            </tr>
+              </Link>
+            </li>
           ))}
-        </Table>
+        </ul>
       )}
       <Pagination page={r.page} size={r.size} total={r.total} params={{ durum: active || undefined }} />
     </>

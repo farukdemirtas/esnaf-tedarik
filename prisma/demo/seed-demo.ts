@@ -41,6 +41,12 @@ async function productImage(p: DemoProduct) {
 }
 
 async function bannerImage(file: string, _title: string, _color: string, _width: number, _height: number) {
+  try {
+    if (file.startsWith("banner-products")) return await asset("banners/products.jpg");
+    if (file.startsWith("banner-home")) return await asset("banners/home.jpg");
+  } catch {
+    /* çizime düş */
+  }
   if (file.startsWith("banner-products")) return renderBanner("cleaning");
   if (file.startsWith("banner-home")) return renderBanner("drinks");
   return renderCatalogCover();

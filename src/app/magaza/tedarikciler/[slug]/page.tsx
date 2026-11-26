@@ -1,8 +1,7 @@
-import { withBase } from "@/lib/base-path";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { DL, EmptyState, FilterBar, FilterInput, PageHeader, Pagination, Section } from "@/components/panel/ui";
+import { EmptyState, FilterBar, FilterInput, PageHeader, Pagination } from "@/components/panel/ui";
 import { DeliveryNotice, fmtDeliveryDays, ProductGrid } from "@/components/shop/product-card";
 import { requireMemberPage } from "@/lib/auth/member-page";
 import { NotFoundError } from "@/lib/errors";
@@ -31,34 +30,23 @@ export default async function ShopSupplierPage({ params, searchParams }: { param
 
   return (
     <>
-      <PageHeader title={s.tradeName} back={{ href: "/magaza/tedarikciler", label: "Tedarikçiler" }} />
+      <PageHeader shop title={s.tradeName} description={`${data.total} ürün`} back={{ href: "/magaza/tedarikciler", label: "Tedarikçiler" }} />
       <DeliveryNotice ctx={data.ctx} />
 
-      <Section className="mb-6">
-        <div className="flex flex-col gap-5 sm:flex-row">
-          {s.logoPath && (
-            // eslint-disable-next-line @next/next/no-img-element
-            <img src={withBase(`/api/files/${s.logoPath}`)} alt={`${s.tradeName} logosu`} className="h-20 w-20 shrink-0 rounded-lg border border-slate-200 object-contain" />
-          )}
-          <div className="min-w-0 flex-1">
-            {s.description && <p className="mb-4 whitespace-pre-line text-sm text-slate-700">{s.description}</p>}
-            <DL
-              items={[
-                ["Telefon", s.phone ? <a href={`tel:${s.phone}`} className="text-brand-600 hover:underline">{s.phone}</a> : "—"],
-                ["E-posta", s.email ? <a href={`mailto:${s.email}`} className="text-brand-600 hover:underline">{s.email}</a> : "—"],
-                [`Teslimat günleri (${data.ctx.districtName ?? "ilçeniz"})`, fmtDeliveryDays(data.area.deliveryDays)],
-                ["Min. sipariş tutarı (ilçeniz için)", data.area.minOrderAmount ? `${fmtMoney(data.area.minOrderAmount)} (KDV hariç)` : "Yok"],
-                ...(s.address ? ([["Adres", s.address]] as [string, React.ReactNode][]) : []),
-              ]}
-            />
-          </div>
-        </div>
-      </Section>
+      <section className="mb-4 flex flex-wrap items-center gap-2 text-sm font-semibold">
+        <span className="rounded-lg bg-[#0b1f33] px-2.5 py-1 text-white">{fmtDeliveryDays(data.area.deliveryDays)}</span>
+        <span className="rounded-lg bg-orange-500 px-2.5 py-1 text-white">{data.area.minOrderAmount ? `Min. ${fmtMoney(data.area.minOrderAmount)}` : "Min. yok"}</span>
+        {s.phone && (
+          <a href={`tel:${s.phone}`} className="rounded-lg bg-white px-2.5 py-1 text-[#0b1f33] ring-1 ring-slate-200">
+            {s.phone}
+          </a>
+        )}
+      </section>
 
       {catalogs.length > 0 && (
         <section className="mb-6" aria-labelledby="tedarikci-kataloglari">
-          <h2 id="tedarikci-kataloglari" className="mb-2 text-lg font-semibold text-slate-900">
-            Dijital kataloglar
+          <h2 id="tedarikci-kataloglari" className="mb-2 text-base font-extrabold text-[#0b1f33]">
+            Kataloglar
           </h2>
           <ul className="flex flex-wrap gap-2">
             {catalogs.map((c) => (
@@ -78,8 +66,8 @@ export default async function ShopSupplierPage({ params, searchParams }: { param
         </section>
       )}
 
-      <h2 className="mb-3 text-lg font-semibold text-slate-900">Ürünler</h2>
-      <FilterBar>
+      <h2 className="mb-3 text-base font-extrabold text-[#0b1f33]">Ürünler</h2>
+      <FilterBar accent>
         <FilterInput name="q" label="Ara" defaultValue={sp.q} placeholder="Ürün adı, marka veya barkod" />
         <div className="flex flex-col gap-1.5 pb-1">
           <label className="flex cursor-pointer items-center gap-2 text-sm text-slate-800">

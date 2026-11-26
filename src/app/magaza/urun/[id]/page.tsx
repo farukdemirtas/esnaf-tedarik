@@ -5,7 +5,7 @@ import { notFound } from "next/navigation";
 import { toggleFavoriteAction } from "@/actions/member";
 import { Alert } from "@/components/brand";
 import { ActionForm, SubmitButton } from "@/components/form";
-import { Badge, DL, EmptyState, PageHeader, Section, Table, Td } from "@/components/panel/ui";
+import { Badge, DL, EmptyState, PageHeader, Section } from "@/components/panel/ui";
 import { AddToCart } from "@/components/shop/add-to-cart";
 import { DeliveryNotice, fmtDeliveryDays, packLabel, ProductImage, StockBadge, unitLabel } from "@/components/shop/product-card";
 import { requireMemberPage } from "@/lib/auth/member-page";
@@ -51,7 +51,7 @@ export default async function ShopProductPage({ params }: { params: Promise<{ id
 
       <div className="grid gap-6 lg:grid-cols-[minmax(0,320px)_1fr]">
         <div>
-          <ProductImage path={mainImage?.path ?? null} alt={p.name} className="aspect-square w-full rounded-xl border border-slate-200" />
+          <ProductImage path={mainImage?.path ?? null} alt={p.name} className="aspect-square w-full rounded-2xl border border-slate-200 bg-slate-50 object-contain" />
           {moreImages.length > 0 && (
             <ul className="mt-2 grid grid-cols-4 gap-2">
               {moreImages.map((img) => (
@@ -94,80 +94,63 @@ export default async function ShopProductPage({ params }: { params: Promise<{ id
         </Section>
       </div>
 
-      <h2 className="mt-8 mb-1 text-lg font-semibold text-slate-900">Fiyat karşılaştırma</h2>
+      <h2 className="mt-8 mb-1 text-lg font-extrabold text-slate-900">Odaya özel tedarikçi fiyatları</h2>
       <p className="mb-3 text-sm text-slate-600">
-        Fiyatlar asgari sipariş miktarı içindir; birim fiyata göre ucuzdan pahalıya sıralıdır. Kampanya fiyatı yalnızca tek (en avantajlı) indirim
-        olarak uygulanır.
+        Fiyatlar asgari sipariş miktarı içindir ve birim fiyata göre ucuzdan pahalıya sıralıdır.
       </p>
       {offers.length === 0 ? (
         <EmptyState title="Bu ürün bölgenizde şu an satışta değil.">Teslimat ilçenize hizmet veren tedarikçi bu ürünü sunmuyor.</EmptyState>
       ) : (
-        <Table head={["Tedarikçi", "Paket", "Fiyat (koli/paket)", "Birim fiyat", "Sipariş kuralı", "Teslimat", "Stok", ""]}>
+        <ul className="grid gap-3">
           {offers.map((o) => {
             const cheapest = o.offerId === cheapestId;
             const discounted = o.finalPackPrice.lt(o.listPackPrice);
             const pack = packLabel(o.packType);
             return (
-              <tr key={o.offerId} className={cheapest ? "bg-emerald-50/60" : undefined}>
-                <Td>
-                  <Link href={`/magaza/tedarikciler/${o.supplier.slug}`} className="font-semibold text-brand-700 hover:underline">
-                    {o.supplier.name}
-                  </Link>
-                  {cheapest && (
-                    <div className="mt-1">
-                      <Badge tone="green">En uygun</Badge>
+              <li key={o.offerId} className={`rounded-2xl border bg-white p-4 shadow-sm ${cheapest ? "border-orange-300" : "border-slate-200"}`}>
+                <div className="flex flex-col gap-4 lg:flex-row lg:items-start lg:justify-between">
+                  <div className="min-w-0">
+                    <div className="flex flex-wrap items-center gap-2">
+                      <Link href={`/magaza/tedarikciler/${o.supplier.slug}`} className="text-sm font-extrabold text-[#0b1f33] hover:text-orange-700">
+                        {o.supplier.name}
+                      </Link>
+                      {cheapest && <Badge tone="green">En uygun</Badge>}
+                      {o.campaignTitle && <Badge tone="amber">{o.campaignTitle}</Badge>}
+                      <StockBadge state={o.stock} />
                     </div>
-                  )}
-                  {o.sku && <div className="mt-1 text-xs text-slate-500">Kod: {o.sku}</div>}
-                </Td>
-                <Td className="whitespace-nowrap">
-                  {PACK_TYPE[o.packType] ?? o.packType}
-                  {o.unitsPerPack > 1 && (
-                    <div className="text-xs text-slate-500">
-                      × {o.unitsPerPack} {unit}
-                    </div>
-                  )}
-                </Td>
-                <Td className="tabular-nums">
-                  {discounted && <div className="text-xs text-slate-400 line-through">{fmtMoney(o.listPackPrice)}</div>}
-                  <div className="font-semibold text-slate-900">{fmtMoney(o.finalPackPrice)}</div>
-                  <div className="text-xs text-slate-500">KDV hariç · %{o.vatRate} KDV</div>
-                  <div className="text-xs text-slate-700">KDV dahil {fmtMoney(o.finalPackPriceVat)}</div>
-                  {o.campaignTitle && (
-                    <div className="mt-1">
-                      <Badge tone="amber">{o.campaignTitle}</Badge>
-                    </div>
-                  )}
-                  {o.tiers.length > 0 && (
-                    <ul className="mt-1.5 space-y-0.5 text-xs text-amber-900" aria-label="Kademeli fiyatlar (KDV hariç)">
-                      {o.tiers.map((t, i) => (
-                        <li key={i}>
-                          {fmtNumber(t.minQty)}+ {pack}: {fmtMoney(t.packPrice)}
-                        </li>
-                      ))}
-                    </ul>
-                  )}
-                </Td>
-                <Td className="whitespace-nowrap tabular-nums">
-                  {fmtMoney(o.unitPrice)} / {unit}
-                  <div className="text-xs text-slate-500">KDV dahil {fmtMoney(o.unitPriceVat)}</div>
-                </Td>
-                <Td className="text-xs text-slate-700">
-                  <div>
-                    En az {fmtNumber(o.minOrderQty)} {pack}
+                    <p className="mt-1 text-xs text-slate-500">
+                      {PACK_TYPE[o.packType] ?? o.packType}
+                      {o.unitsPerPack > 1 ? ` × ${o.unitsPerPack} ${unit}` : ""}
+                      {o.sku ? ` · Kod: ${o.sku}` : ""}
+                      {" · "}Sevkiyat: {fmtDeliveryDays(o.deliveryDays)}
+                    </p>
+                    <p className="mt-1 text-xs text-slate-600">
+                      En az {fmtNumber(o.minOrderQty)} {pack}
+                      {!o.orderStep.eq(1) ? ` · ${fmtNumber(o.orderStep)} ${pack} artışla` : ""}
+                      {o.supplierMinAmount ? ` · Min. sipariş ${fmtMoney(o.supplierMinAmount)}` : ""}
+                    </p>
+                    {o.tiers.length > 0 && (
+                      <ul className="mt-2 space-y-0.5 text-xs text-amber-900" aria-label="Kademeli fiyatlar (KDV hariç)">
+                        {o.tiers.map((t, i) => (
+                          <li key={i}>
+                            {fmtNumber(t.minQty)}+ {pack}: {fmtMoney(t.packPrice)}
+                          </li>
+                        ))}
+                      </ul>
+                    )}
                   </div>
-                  {!o.orderStep.eq(1) && (
-                    <div>
-                      {fmtNumber(o.orderStep)} {pack} artışla
+                  <div className="shrink-0 text-left tabular-nums lg:text-right">
+                    <div className="text-xs text-slate-500">
+                      Piyasa fiyatı <span className={discounted ? "line-through" : ""}>{fmtMoney(o.listPackPrice)}</span>
                     </div>
-                  )}
-                  {o.supplierMinAmount && <div className="mt-1 text-slate-500">Min. sipariş tutarı: {fmtMoney(o.supplierMinAmount)}</div>}
-                </Td>
-                <Td className="text-xs text-slate-700">{fmtDeliveryDays(o.deliveryDays)}</Td>
-                <Td>
-                  <StockBadge state={o.stock} />
-                </Td>
-                <Td>
+                    <div className="text-[11px] font-bold text-[#0b1f33]">Odaya özel koli fiyatı</div>
+                    <div className="text-2xl font-extrabold text-orange-600">{fmtMoney(o.finalPackPrice)}</div>
+                    <div className="text-xs text-slate-500">
+                      KDV dahil {fmtMoney(o.finalPackPriceVat)} · {fmtMoney(o.unitPrice)} / {unit}
+                    </div>
+                  </div>
+                </div>
+                <div className="mt-4 max-w-md">
                   {canCart && (
                     <AddToCart
                       offerId={o.offerId}
@@ -179,18 +162,18 @@ export default async function ShopProductPage({ params }: { params: Promise<{ id
                     />
                   )}
                   {o.inCart && (
-                    <div className="mt-1 text-xs font-medium text-emerald-700">
+                    <div className="mt-2 text-xs font-semibold text-emerald-700">
                       Sepette: {fmtNumber(o.inCart)} {pack}{" "}
-                      <Link href="/magaza/sepet" className="text-brand-600 hover:underline">
+                      <Link href="/magaza/sepet" className="text-orange-700 hover:underline">
                         Sepete git
                       </Link>
                     </div>
                   )}
-                </Td>
-              </tr>
+                </div>
+              </li>
             );
           })}
-        </Table>
+        </ul>
       )}
     </>
   );
